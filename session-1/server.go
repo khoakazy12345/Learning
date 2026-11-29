@@ -29,10 +29,6 @@ func main() {
 	var s = flag.Duration("s", 20*time.Millisecond, "input s")
 	var dist = flag.String("dist", "fixed", "input dist")
 
-	if c == nil || s == nil || dist == nil {
-		panic("one of the flag is nil")
-	}
-
 	flag.Parse()
 
 	queue := make(chan *Request, *c)
@@ -57,11 +53,11 @@ func main() {
 
 	// Work
 	http.HandleFunc("/work", func(w http.ResponseWriter, r *http.Request) {
+    inFlight.Add(1)
+		defer inFlight.Add(-1)
+
 		serverLock.RLock()
 		defer serverLock.RUnlock()
-
-		inFlight.Add(1)
-		defer inFlight.Add(-1)
 
 		req := &Request{
 			ID:   r.URL.Path,
