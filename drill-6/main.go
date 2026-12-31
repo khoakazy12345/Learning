@@ -18,7 +18,7 @@ func main() {
 		WriteTimeout:   10 * time.Second,
 		MaxHeaderBytes: 1 << 20,
 	}
-	fmt.Printf("Listening on port: %d", *port)
+	fmt.Printf("Listening on port: %d\n", *port)
 
 	http.HandleFunc("/hello", helloHandler)
 	http.HandleFunc("/slow", slowHandler)
