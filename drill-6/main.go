@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"time"
 )
 
@@ -26,6 +27,7 @@ func main() {
 
 	if err != nil {
 		fmt.Printf("There is an error: %v\n", err)
+		os.Exit(1)
 	}
 }
 
