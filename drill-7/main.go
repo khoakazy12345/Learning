@@ -31,16 +31,19 @@ func main() {
 		slots: make(chan int, 3),
 	}
 
+	startTime := time.Now()
 	ticker := time.NewTicker(250 * time.Millisecond)
 	defer ticker.Stop()
 
-	for t := range ticker.C {
-		requestCount := worker.count.Load()
-		if requestCount == 0 {
-			continue
+	go func() {
+		for t := range ticker.C {
+			requestCount := worker.count.Load()
+			if requestCount == 0 {
+				continue
+			}
+			fmt.Printf("At this time stamp %v, the request count is %v\n", t.Sub(startTime).Round(time.Millisecond), worker.count.Load())
 		}
-		fmt.Printf("At this time %v, the request count is %v", t, worker.count.Load())
-	}
+	}()
 
 	http.HandleFunc("/work", worker.workHandler)
 	err := server.ListenAndServe()
