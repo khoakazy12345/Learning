@@ -6,11 +6,13 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"sync/atomic"
 	"time"
 )
 
 type Worker struct {
-	channel chan int
+	slots chan int
+	count atomic.Int64
 }
 
 func main() {
@@ -26,7 +28,18 @@ func main() {
 	fmt.Printf("Listening on port: %d\n", *port)
 
 	worker := Worker{
-		channel: make(chan int, 3),
+		slots: make(chan int, 3),
+	}
+
+	ticker := time.NewTicker(250 * time.Millisecond)
+	defer ticker.Stop()
+
+	for t := range ticker.C {
+		requestCount := worker.count.Load()
+		if requestCount == 0 {
+			continue
+		}
+		fmt.Printf("At this time %v, the request count is %v", t, worker.count.Load())
 	}
 
 	http.HandleFunc("/work", worker.workHandler)
@@ -39,9 +52,11 @@ func main() {
 }
 
 func (worker *Worker) workHandler(w http.ResponseWriter, r *http.Request) {
-	worker.channel <- 1
+	worker.count.Add(1)
+	worker.slots <- 1
 	defer func() {
-		<-worker.channel
+		<-worker.slots
+		worker.count.Add(-1)
 	}()
 
 	time.Sleep(500 * time.Millisecond)
